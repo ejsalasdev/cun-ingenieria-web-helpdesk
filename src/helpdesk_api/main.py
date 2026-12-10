@@ -42,8 +42,7 @@ OPENAPI_TAGS = [
         "name": "Auth",
         "description": (
             "Autenticación OAuth2/JWT, cambio de contraseña y gestión de operadores "
-            "(`ADMIN` / `TECNICO`). Usa **Authorize** con `edgar.salas@cun.edu.co` (`ADMIN`) "
-            "o `john.mateusc@cun.edu.co` / `sebastian.mesag@cun.edu.co` (`TECNICO`)."
+            "(`ADMIN` / `TECNICO`). Usa el botón **Authorize** con tus credenciales corporativas."
         ),
     },
     {
@@ -72,8 +71,7 @@ def create_app(*, enable_lifespan: bool = True) -> FastAPI:
             "e impresoras.\n\n"
             "### Autenticación en Swagger UI\n"
             "1. Haz clic en el botón **Authorize** (arriba a la derecha).\n"
-            "2. Ingresa **`edgar.salas@cun.edu.co`** / **`Admin123!`** (acceso total) o "
-            "**`john.mateusc@cun.edu.co`** / **`Temporal2026!`** (sin permisos `DELETE`).\n"
+            "2. Ingresa tu correo corporativo en `username` y tu contraseña en `password`.\n"
             "3. Prueba endpoints protegidos y valida respuestas `200`, `201`, `401`, `403`, "
             "`404`, `409` y `422`."
         ),
