@@ -1,0 +1,92 @@
+[project]
+name = "helpdesk-api"
+version = "0.1.0"
+description = "REST API CRUD para gestión de Help Desk y mantenimiento de equipos (computadores, impresoras) con FastAPI y PostgreSQL."
+readme = "README.md"
+authors = [
+    { name = "Edgar J. Salas", email = "ejsalasdev@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.1",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "pydantic[email]>=2.14.4",
+    "sqlalchemy>=2.1.9",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+helpdesk-api = "helpdesk_api.main:run"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "N",      # pep8-naming
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "A",      # flake8-builtins
+    "C90",    # mccabe cyclomatic complexity
+    "SIM",    # flake8-simplify
+    "RET",    # flake8-return
+    "ARG",    # flake8-unused-arguments
+    "PTH",    # flake8-use-pathlib
+    "PL",     # pylint (complexity, refactoring, errors, warnings)
+    "TRY",    # tryceratops (exception handling best practices)
+    "PERF",   # perflint
+    "RUF",    # ruff-specific rules
+    "S",      # flake8-bandit (security)
+    "ANN",    # flake8-annotations (strict typing)
+    "D",      # pydocstyle (docstrings)
+]
+ignore = [
+    "D100",   # Missing docstring in public module
+    "D104",   # Missing docstring in public package
+    "D107",   # Missing docstring in __init__
+    "RUF001", # Ambiguous unicode characters (Spanish accents/punctuation in strings/docstrings)
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 6
+max-statements = 25
+max-returns = 3
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",    # Allow assert in tests
+    "PLR2004", # Allow magic numbers in test assertions
+    "ANN",     # Relax strict annotations in test functions if needed
+    "D",       # Relax docstrings in test functions
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
