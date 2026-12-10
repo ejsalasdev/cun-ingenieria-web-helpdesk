@@ -64,14 +64,14 @@ def test_protected_endpoints_require_authentication(client: TestClient) -> None:
 def test_login_invalid_credentials_returns_401(client: TestClient) -> None:
     res = client.post(
         "/api/v1/auth/login",
-        data={"username": "admin@techcare.co", "password": "wrong-password"},
+        data={"username": "edgar.salas@cun.edu.co", "password": "wrong-password"},
     )
     assert res.status_code == 401
     assert res.json()["error_code"] == "AUTHENTICATION_FAILED"
 
 
 def test_rbac_technician_cannot_delete(client: TestClient) -> None:
-    tech_headers = _auth_headers(client, "tecnico@techcare.co", "Tecnico123!")
+    tech_headers = _auth_headers(client, "john.mateusc@cun.edu.co", "Temporal2026!")
     assert client.get("/api/v1/clients", headers=tech_headers).status_code == 200
 
     del_res = client.delete("/api/v1/clients/1", headers=tech_headers)
@@ -79,15 +79,33 @@ def test_rbac_technician_cannot_delete(client: TestClient) -> None:
     assert del_res.json()["error_code"] == "FORBIDDEN_ACTION"
 
 
+def test_change_temporary_password(client: TestClient) -> None:
+    tech_headers = _auth_headers(client, "sebastian.mesag@cun.edu.co", "Temporal2026!")
+    me_res = client.get("/api/v1/auth/me", headers=tech_headers)
+    assert me_res.status_code == 200
+    assert me_res.json()["must_change_password"] is True
+
+    change_res = client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": "Temporal2026!", "new_password": "NuevaClave2026!"},
+        headers=tech_headers,
+    )
+    assert change_res.status_code == 200
+    assert change_res.json()["must_change_password"] is False
+
+    new_headers = _auth_headers(client, "sebastian.mesag@cun.edu.co", "NuevaClave2026!")
+    assert client.get("/api/v1/auth/me", headers=new_headers).status_code == 200
+
+
 def test_seed_data_loaded_for_admin(client: TestClient) -> None:
-    admin_headers = _auth_headers(client, "admin@techcare.co", "Admin123!")
+    admin_headers = _auth_headers(client, "edgar.salas@cun.edu.co", "Admin123!")
     assert len(client.get("/api/v1/clients", headers=admin_headers).json()) == 3
     assert len(client.get("/api/v1/equipments", headers=admin_headers).json()) == 5
     assert len(client.get("/api/v1/tickets", headers=admin_headers).json()) == 5
 
 
 def test_client_crud_duplicate_email_and_not_found(client: TestClient) -> None:
-    admin_headers = _auth_headers(client, "admin@techcare.co", "Admin123!")
+    admin_headers = _auth_headers(client, "edgar.salas@cun.edu.co", "Admin123!")
     payload = {
         "name": "Empresa Demo S.A.S.",
         "email": "contacto@empresademo.co",
@@ -118,7 +136,7 @@ def test_client_crud_duplicate_email_and_not_found(client: TestClient) -> None:
 
 
 def test_ticket_lifecycle_and_invalid_transition(client: TestClient) -> None:
-    admin_headers = _auth_headers(client, "admin@techcare.co", "Admin123!")
+    admin_headers = _auth_headers(client, "edgar.salas@cun.edu.co", "Admin123!")
     create_res = client.post(
         "/api/v1/tickets",
         json={

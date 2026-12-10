@@ -36,27 +36,38 @@ def seed_database(db: Session) -> bool:
 
 
 def _seed_users(db: Session) -> bool:
-    has_users = db.scalar(select(User.id).limit(1)) is not None
-    if has_users:
-        return False
-
-    users = [
+    team_users = [
         User(
-            full_name="Administrador TechCare",
-            email="admin@techcare.co",
+            full_name="Edgar Salas",
+            email="edgar.salas@cun.edu.co",
             hashed_password=hash_password("Admin123!"),
             role=UserRole.ADMIN,
+            must_change_password=False,
         ),
         User(
-            full_name="Carlos Ruiz (Técnico)",
-            email="tecnico@techcare.co",
-            hashed_password=hash_password("Tecnico123!"),
+            full_name="John Mateus",
+            email="john.mateusc@cun.edu.co",
+            hashed_password=hash_password("Temporal2026!"),
             role=UserRole.TECNICO,
+            must_change_password=True,
+        ),
+        User(
+            full_name="Sebastian Mesa",
+            email="sebastian.mesag@cun.edu.co",
+            hashed_password=hash_password("Temporal2026!"),
+            role=UserRole.TECNICO,
+            must_change_password=True,
         ),
     ]
-    db.add_all(users)
-    db.commit()
-    return True
+    inserted = False
+    for candidate in team_users:
+        exists = db.scalar(select(User.id).where(User.email == candidate.email))
+        if exists is None:
+            db.add(candidate)
+            inserted = True
+    if inserted:
+        db.commit()
+    return inserted
 
 
 def _build_seed_clients() -> list[Client]:
@@ -138,7 +149,7 @@ def _build_seed_tickets(equipments: list[Equipment]) -> list[Ticket]:
             description="La impresora imprime con líneas blancas y toma varias hojas juntas.",
             status=TicketStatus.EN_PROGRESO,
             priority=TicketPriority.ALTA,
-            assigned_technician="Carlos Ruiz",
+            assigned_technician="John Mateus",
             diagnosis="Rodillo de arrastre desgastado y cabezal con aire en manguera.",
             estimated_cost=Decimal("120000.00"),
         ),
@@ -148,7 +159,7 @@ def _build_seed_tickets(equipments: list[Equipment]) -> list[Ticket]:
             description="El equipo se apaga después de 30 minutos de uso continuo.",
             status=TicketStatus.ABIERTO,
             priority=TicketPriority.CRITICA,
-            assigned_technician="Andrea Gómez",
+            assigned_technician="Sebastian Mesa",
             diagnosis=None,
             estimated_cost=Decimal("95000.00"),
         ),
@@ -158,7 +169,7 @@ def _build_seed_tickets(equipments: list[Equipment]) -> list[Ticket]:
             description="Limpieza interna de ventilador y optimización de sistema operativo.",
             status=TicketStatus.RESUELTO,
             priority=TicketPriority.BAJA,
-            assigned_technician="Carlos Ruiz",
+            assigned_technician="John Mateus",
             diagnosis="Acumulación de polvo en disipador; pasta térmica reemplazada.",
             estimated_cost=Decimal("85000.00"),
         ),
@@ -168,7 +179,7 @@ def _build_seed_tickets(equipments: list[Equipment]) -> list[Ticket]:
             description="Muestra código 50.2 Fuser Error en pantalla LCD.",
             status=TicketStatus.ESPERANDO_REPUESTO,
             priority=TicketPriority.ALTA,
-            assigned_technician="Miguel Torres",
+            assigned_technician="Sebastian Mesa",
             diagnosis="Película de fusor rota; se solicitó repuesto al proveedor.",
             estimated_cost=Decimal("240000.00"),
         ),
@@ -178,7 +189,7 @@ def _build_seed_tickets(equipments: list[Equipment]) -> list[Ticket]:
             description="Instalación de SSD NVMe de 1TB y clonación de sistema.",
             status=TicketStatus.CERRADO,
             priority=TicketPriority.MEDIA,
-            assigned_technician="Andrea Gómez",
+            assigned_technician="Edgar Salas",
             diagnosis="SSD instalado y sistema migrado sin pérdida de datos.",
             estimated_cost=Decimal("310000.00"),
         ),
