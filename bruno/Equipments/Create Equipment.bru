@@ -1,0 +1,22 @@
+meta {
+  name: Create Equipment
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/equipments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "client_id": 1,
+    "category": "PORTATIL",
+    "brand": "ASUS",
+    "model": "VivoBook 15",
+    "serial_number": "ASUS-VB15-77412",
+    "notes": "Pantalla parpadea al mover la bisagra"
+  }
+}

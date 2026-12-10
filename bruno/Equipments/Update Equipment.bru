@@ -1,0 +1,17 @@
+meta {
+  name: Update Equipment
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/equipments/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "notes": "Mantenimiento de rodillos realizado; requiere monitoreo."
+  }
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Create Client
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/clients
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Inversiones Tech Bogotá",
+    "email": "soporte@inversionestech.co",
+    "phone": "+57 312 445 6789",
+    "client_type": "EMPRESA",
+    "address": "Av. El Dorado # 68C-61, Bogotá"
+  }
+}

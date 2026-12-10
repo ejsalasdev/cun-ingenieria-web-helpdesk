@@ -1,0 +1,18 @@
+meta {
+  name: Update Client
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/clients/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "phone": "+57 310 999 8877",
+    "address": "Calle 94 # 15-10, Bogotá"
+  }
+}

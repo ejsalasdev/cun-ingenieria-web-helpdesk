@@ -1,0 +1,19 @@
+meta {
+  name: Update Ticket
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/tickets/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "RESUELTO",
+    "diagnosis": "Se realizó limpieza ultrasónica del cabezal y cambio de rodillo.",
+    "estimated_cost": 135000.00
+  }
+}

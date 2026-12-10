@@ -1,0 +1,22 @@
+meta {
+  name: Create Ticket
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/tickets
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "equipment_id": 1,
+    "title": "Limpieza de inyectores y calibración",
+    "description": "Impresora Epson presenta colores corridos en reportes.",
+    "priority": "MEDIA",
+    "assigned_technician": "Carlos Ruiz",
+    "estimated_cost": 75000.00
+  }
+}
