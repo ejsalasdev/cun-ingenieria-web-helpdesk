@@ -1,28 +1,53 @@
-# Help Desk & Mantenimiento API
+## Roadmap y Expansión del Proyecto
 
-API REST CRUD construida con **FastAPI**, **SQLAlchemy 2.0**, **PostgreSQL**, **uv** y **Ruff** (con reglas estrictas de calidad, complejidad ciclomática y principios SOLID) para la gestión de clientes, equipos (computadores, portátiles, impresoras) y tickets de mantenimiento.
+Para escalar esta API manteniendo baja complejidad ciclomática, alta cobertura de pruebas y cumplimiento estricto de los principios **SOLID**, la evolución del repositorio se estructura en cuatro fases:
 
-## Levantar con Docker Compose
+---
 
-```bash
-docker compose up -d --build
-```
+### 1. Expansión del Dominio Funcional (Reglas de Negocio)
 
-- API / Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
-- Health Check: http://localhost:8000/api/v1/health
-- PostgreSQL (puerto en host): `localhost:5433` (`helpdesk` / `helpdesk` / `helpdesk_db`)
+* **Historial y Bitácora de Tickets (`TicketActivity` / `TicketComment`):**
+  * Registro inmutable de cada transición de estado (`ABIERTO` -> `EN_PROGRESO` -> `RESUELTO` -> `CERRADO`), diagnósticos técnicos y repuestos utilizados.
+  * Eliminación de sobrescrituras destructivas sobre los campos de notas del ticket.
+* **Gestión de Técnicos y Asignaciones (`Technician`):**
+  * Separación de usuarios del sistema por roles (`ADMIN`, `TECNICO`, `RECEPCION`).
+  * Validación de reglas de capacidad en la capa de servicio (ej. límite máximo de tickets críticos abiertos por técnico).
+* **Ciclo de Vida y Garantía de Equipos:**
+  * Estados operativos del activo (`OPERATIVO`, `EN_TALLER`, `DADO_DE_BAJA`) sincronizados automáticamente mediante eventos de dominio al abrir o cerrar tickets.
+  * Cálculo automático de vencimiento de garantía y alertas de mantenimiento preventivo según la fecha del último servicio.
+* **Métricas y Reportes (`/api/v1/metrics`):**
+  * Consultas de agregación optimizadas para obtener **MTTR** (Tiempo Medio de Resolución), volumen de incidencias por tipo de equipo y clientes con mayor tasa de recurrencia.
 
-Al iniciar por primera vez (`SEED_ON_STARTUP=true`), la API crea las tablas e inserta datos de prueba de forma idempotente (3 clientes, 5 equipos y 5 tickets).
+---
 
-## Pruebas con Bruno API
+### 2. Seguridad y Control de Acceso
 
-Importa la carpeta `bruno/` directamente en **Bruno** y selecciona el entorno `Local`.
+* **Autenticación JWT + OAuth2 (`PyJWT` / `pwdlib`):**
+  * Protección de endpoints de escritura (`POST`, `PATCH`, `DELETE`) mediante inyección de dependencias (`Depends(get_current_user)`).
+* **Control de Acceso Basado en Roles (RBAC):**
+  * Dependencias declarativas reutilizables (`require_role("ADMIN")`) para operaciones críticas como eliminación de clientes o baja definitiva de equipos.
+* **Auditoría y Borrado Lógico (`AuditMixin`):**
+  * Mixin base en SQLAlchemy 2.0 con `created_at`, `updated_at`, `created_by` y soporte para *soft delete* (`is_active`, `deleted_at`) para preservar la integridad referencial histórica.
 
-## Calidad de código y pruebas locales
+---
 
-```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest -v
-```
+### 3. Persistencia, Migraciones y Rendimiento
+
+* **Migraciones Versionadas con Alembic:**
+  * Sustitución de `Base.metadata.create_all()` por migraciones controladas (`uv run alembic revision --autogenerate`) ejecutadas en el arranque del contenedor.
+* **Paginación, Filtros y Ordenamiento Estandarizados:**
+  * Esquema genérico `Page[T]` en Pydantic v2 con metadatos (`total`, `items`, `page`, `pages`).
+  * Filtros dinámicos por estado, prioridad, número de serie del equipo y rango de fechas.
+* **Procesamiento Asíncrono:**
+  * Integración de `BackgroundTasks` (o **Taskiq / Celery + Redis**) para envío de notificaciones por correo o webhooks ante cambios de estado o vencimiento de SLA.
+
+---
+
+### 4. Arquitectura SOLID y Calidad de Código
+
+* **Patrón Repository + Unit of Work (UoW):**
+  * Aislamiento total de consultas SQLAlchemy en repositorios (`TicketRepository`, `EquipmentRepository`) y manejo transaccional en servicios (`TicketService`), manteniendo los *routers* limitados a validación HTTP y serialización.
+* **Máquina de Estados Declarativa:**
+  * Uso de diccionarios de transiciones permitidas en lugar de condicionales anidados (`if/elif`) para mantener la complejidad ciclomática dentro de los umbrales configurados en Ruff.
+* **Pruebas de Integración y Contratos:**
+  * Suite de pruebas en `pytest` contra instancias aisladas de PostgreSQL verificando casos borde, permisos RBAC y transiciones inválidas, sincronizada con la colección en `bruno/`.
