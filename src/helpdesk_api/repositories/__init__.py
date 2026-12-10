@@ -4,6 +4,7 @@ from helpdesk_api.repositories.equipment import (
     EquipmentRepositoryProtocol,
 )
 from helpdesk_api.repositories.ticket import TicketRepository, TicketRepositoryProtocol
+from helpdesk_api.repositories.user import UserRepository, UserRepositoryProtocol
 
 __all__ = [
     "ClientRepository",
@@ -12,4 +13,6 @@ __all__ = [
     "EquipmentRepositoryProtocol",
     "TicketRepository",
     "TicketRepositoryProtocol",
+    "UserRepository",
+    "UserRepositoryProtocol",
 ]

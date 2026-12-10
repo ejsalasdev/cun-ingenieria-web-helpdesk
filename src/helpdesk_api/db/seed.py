@@ -3,20 +3,23 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from helpdesk_api.core.security import hash_password
 from helpdesk_api.models.client import Client, ClientType
 from helpdesk_api.models.equipment import Equipment, EquipmentCategory
 from helpdesk_api.models.ticket import Ticket, TicketPriority, TicketStatus
+from helpdesk_api.models.user import User, UserRole
 
 
 def seed_database(db: Session) -> bool:
-    """Populate initial test data if the database has no clients yet.
+    """Populate initial test data and default operators if missing.
 
     Returns:
-        True if seed data was inserted, False if data already existed.
+        True if any seed data was inserted, False if already populated.
     """
+    users_seeded = _seed_users(db)
     has_clients = db.scalar(select(Client.id).limit(1)) is not None
     if has_clients:
-        return False
+        return users_seeded
 
     clients = _build_seed_clients()
     db.add_all(clients)
@@ -28,6 +31,30 @@ def seed_database(db: Session) -> bool:
 
     tickets = _build_seed_tickets(equipments)
     db.add_all(tickets)
+    db.commit()
+    return True
+
+
+def _seed_users(db: Session) -> bool:
+    has_users = db.scalar(select(User.id).limit(1)) is not None
+    if has_users:
+        return False
+
+    users = [
+        User(
+            full_name="Administrador TechCare",
+            email="admin@techcare.co",
+            hashed_password=hash_password("Admin123!"),
+            role=UserRole.ADMIN,
+        ),
+        User(
+            full_name="Carlos Ruiz (Técnico)",
+            email="tecnico@techcare.co",
+            hashed_password=hash_password("Tecnico123!"),
+            role=UserRole.TECNICO,
+        ),
+    ]
+    db.add_all(users)
     db.commit()
     return True
 

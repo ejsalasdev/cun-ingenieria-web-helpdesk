@@ -30,6 +30,12 @@ class Settings(BaseSettings):
         default=["http://localhost:3000", "http://localhost:5173"],
         description="Allowed CORS origins for future frontend integration.",
     )
+    jwt_secret_key: str = Field(
+        default="dev-only-insecure-secret-change-in-production-32bytes",
+        description="HMAC secret key for signing JWT access tokens.",
+    )
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 120
 
     @field_validator("database_url", mode="before")
     @classmethod
