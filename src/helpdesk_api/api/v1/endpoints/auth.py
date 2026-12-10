@@ -5,7 +5,12 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from helpdesk_api.api.dependencies import AdminUserDep, AuthServiceDep, CurrentUserDep
 from helpdesk_api.models.user import User
-from helpdesk_api.schemas.auth import TokenResponse, UserCreate, UserResponse
+from helpdesk_api.schemas.auth import (
+    ChangePasswordRequest,
+    TokenResponse,
+    UserCreate,
+    UserResponse,
+)
 from helpdesk_api.schemas.common import ErrorResponse
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -49,6 +54,33 @@ def login(
 def read_current_user(current_user: CurrentUserDep) -> User:
     """Return the currently authenticated user profile."""
     return current_user
+
+
+@router.post(
+    "/change-password",
+    response_model=UserResponse,
+    summary="Cambiar contraseña del operador autenticado",
+    description=(
+        "Permite a un operador cambiar su contraseña temporal o actual por una definitiva."
+    ),
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "model": ErrorResponse,
+            "description": "Contraseña actual incorrecta o token inválido.",
+        },
+    },
+)
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: CurrentUserDep,
+    service: AuthServiceDep,
+) -> User:
+    """Update the authenticated operator's password."""
+    return service.change_password(
+        user=current_user,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
 
 
 @router.post(

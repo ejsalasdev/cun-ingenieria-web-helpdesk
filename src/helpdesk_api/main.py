@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from helpdesk_api.api.exception_handlers import register_exception_handlers
 from helpdesk_api.api.v1.router import api_v1_router
@@ -18,6 +19,14 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Initialize database schema and optional seed data on startup."""
     settings = get_settings()
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        if engine.dialect.name == "postgresql":
+            conn.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS "
+                    "must_change_password BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
     if settings.seed_on_startup:
         with SessionLocal() as db:
             seed_database(db)
@@ -32,9 +41,9 @@ OPENAPI_TAGS = [
     {
         "name": "Auth",
         "description": (
-            "Autenticación OAuth2/JWT y gestión de operadores (`ADMIN` / `TECNICO`). "
-            "Usa el botón **Authorize** con `admin@techcare.co` / `Admin123!` o "
-            "`tecnico@techcare.co` / `Tecnico123!`."
+            "Autenticación OAuth2/JWT, cambio de contraseña y gestión de operadores "
+            "(`ADMIN` / `TECNICO`). Usa **Authorize** con `edgar.salas@cun.edu.co` (`ADMIN`) "
+            "o `john.mateusc@cun.edu.co` / `sebastian.mesag@cun.edu.co` (`TECNICO`)."
         ),
     },
     {
@@ -63,8 +72,8 @@ def create_app(*, enable_lifespan: bool = True) -> FastAPI:
             "e impresoras.\n\n"
             "### Autenticación en Swagger UI\n"
             "1. Haz clic en el botón **Authorize** (arriba a la derecha).\n"
-            "2. Ingresa **`admin@techcare.co`** / **`Admin123!`** (acceso total) o "
-            "**`tecnico@techcare.co`** / **`Tecnico123!`** (sin permisos `DELETE`).\n"
+            "2. Ingresa **`edgar.salas@cun.edu.co`** / **`Admin123!`** (acceso total) o "
+            "**`john.mateusc@cun.edu.co`** / **`Temporal2026!`** (sin permisos `DELETE`).\n"
             "3. Prueba endpoints protegidos y valida respuestas `200`, `201`, `401`, `403`, "
             "`404`, `409` y `422`."
         ),

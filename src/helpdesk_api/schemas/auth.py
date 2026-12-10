@@ -11,11 +11,19 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int = Field(..., examples=[1])
-    full_name: str = Field(..., examples=["Edgar Salas (Admin)"])
-    email: EmailStr = Field(..., examples=["admin@techcare.co"])
+    full_name: str = Field(..., examples=["Edgar Salas"])
+    email: EmailStr = Field(..., examples=["edgar.salas@cun.edu.co"])
     role: UserRole = Field(..., examples=[UserRole.ADMIN])
     is_active: bool = Field(..., examples=[True])
+    must_change_password: bool = Field(..., examples=[False])
     created_at: datetime
+
+
+class ChangePasswordRequest(BaseModel):
+    """Payload to replace a temporary or current operator password."""
+
+    current_password: str = Field(..., min_length=6, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class UserCreate(BaseModel):

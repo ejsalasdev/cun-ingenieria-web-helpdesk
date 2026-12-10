@@ -45,3 +45,16 @@ class AuthService:
         if user is None or not user.is_active:
             raise InactiveUserError
         return user
+
+    def change_password(
+        self,
+        user: User,
+        current_password: str,
+        new_password: str,
+    ) -> User:
+        """Verify current password, update hash, and clear temporary password flag."""
+        if not verify_password(current_password, user.hashed_password):
+            raise InvalidCredentialsError
+        user.hashed_password = hash_password(new_password)
+        user.must_change_password = False
+        return self._repository.save(user)
