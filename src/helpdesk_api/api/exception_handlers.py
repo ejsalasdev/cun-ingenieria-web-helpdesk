@@ -2,6 +2,8 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from helpdesk_api.core.exceptions import (
+    AuthenticationError,
+    AuthorizationError,
     BusinessRuleError,
     DomainError,
     DuplicateEntityError,
@@ -9,6 +11,8 @@ from helpdesk_api.core.exceptions import (
 )
 
 STATUS_CODE_BY_ERROR: tuple[tuple[type[DomainError], int], ...] = (
+    (AuthenticationError, status.HTTP_401_UNAUTHORIZED),
+    (AuthorizationError, status.HTTP_403_FORBIDDEN),
     (EntityNotFoundError, status.HTTP_404_NOT_FOUND),
     (DuplicateEntityError, status.HTTP_409_CONFLICT),
     (BusinessRuleError, status.HTTP_422_UNPROCESSABLE_CONTENT),

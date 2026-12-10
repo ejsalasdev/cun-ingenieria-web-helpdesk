@@ -24,6 +24,34 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+OPENAPI_TAGS = [
+    {
+        "name": "Health",
+        "description": "Monitoreo de disponibilidad del servicio y conexión a PostgreSQL.",
+    },
+    {
+        "name": "Auth",
+        "description": (
+            "Autenticación OAuth2/JWT y gestión de operadores (`ADMIN` / `TECNICO`). "
+            "Usa el botón **Authorize** con `admin@techcare.co` / `Admin123!` o "
+            "`tecnico@techcare.co` / `Tecnico123!`."
+        ),
+    },
+    {
+        "name": "Clients",
+        "description": "Gestión CRUD de clientes (`PERSONA` y `EMPRESA`).",
+    },
+    {
+        "name": "Equipments",
+        "description": "Inventario de computadores, portátiles e impresoras por cliente.",
+    },
+    {
+        "name": "Tickets",
+        "description": "Órdenes de mantenimiento con máquina de estados y control de costos.",
+    },
+]
+
+
 def create_app(*, enable_lifespan: bool = True) -> FastAPI:
     """Create and configure the FastAPI application instance."""
     settings = get_settings()
@@ -31,8 +59,16 @@ def create_app(*, enable_lifespan: bool = True) -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "API REST CRUD para gestión de Help Desk y mantenimiento de computadores e impresoras."
+            "API RESTful para gestión de Help Desk y mantenimiento de computadores "
+            "e impresoras.\n\n"
+            "### Autenticación en Swagger UI\n"
+            "1. Haz clic en el botón **Authorize** (arriba a la derecha).\n"
+            "2. Ingresa **`admin@techcare.co`** / **`Admin123!`** (acceso total) o "
+            "**`tecnico@techcare.co`** / **`Tecnico123!`** (sin permisos `DELETE`).\n"
+            "3. Prueba endpoints protegidos y valida respuestas `200`, `201`, `401`, `403`, "
+            "`404`, `409` y `422`."
         ),
+        openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan if enable_lifespan else None,
     )
 
