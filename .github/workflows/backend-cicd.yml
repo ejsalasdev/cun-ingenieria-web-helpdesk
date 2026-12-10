@@ -1,0 +1,74 @@
+name: Backend CI/CD (FastAPI + Cloud Run)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Dockerfile"
+      - ".github/workflows/backend-cicd.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Dockerfile"
+
+jobs:
+  quality-and-tests:
+    name: Ruff Lint, Format & Pytest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python and install dependencies
+        run: uv sync --frozen
+
+      - name: Run Ruff linter (SOLID & complexity checks)
+        run: uv run ruff check .
+
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check .
+
+      - name: Run unit & integration tests
+        run: uv run pytest -v
+
+  deploy-cloud-run:
+    name: Deploy API to GCP Cloud Run
+    needs: quality-and-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy helpdesk-api \
+            --source . \
+            --region us-east1 \
+            --allow-unauthenticated \
+            --min-instances 0 \
+            --max-instances 2 \
+            --set-env-vars "ENVIRONMENT=production,SEED_ON_STARTUP=true,DATABASE_URL=${{ secrets.DATABASE_URL }}"
